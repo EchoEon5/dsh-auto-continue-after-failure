@@ -1,0 +1,9 @@
+- insert:
+    - id: auto-continue-after-failure
+      name: dsh-auto-continue-after-failure
+      config:
+        message: 继续
+        initialDelayMs: 3000
+        backoffFactor: 2
+        maxDelayMs: 60000
+        maxAutoContinues: 20

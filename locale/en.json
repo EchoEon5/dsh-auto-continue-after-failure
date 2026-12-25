@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Auto-continue after failure",
+    "description": "Keeps model retries at zero. After a transient failure on the first or a later model call, resumes in a fresh user turn. An openable right-sidebar panel edits the followup text, wait delays, backoff factor and attempt budget."
+  }
+}

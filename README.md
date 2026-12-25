@@ -19,8 +19,8 @@
 ### 方法一：从 DSH 界面安装（Desktop 和 Web 通用，推荐）
 
 1. **先把插件放到本机。** 任选一种：
-   - 克隆仓库：`git clone https://github.com/EchoEon5/dsh-auto-continue-after-failure.git`
-   - 或在 GitHub 仓库页点 **Code → Download ZIP**，下载后解压。
+   - 已安装 Git 时可克隆仓库：`git clone https://github.com/EchoEon5/dsh-auto-continue-after-failure.git`
+   - 未安装 Git 时，在 GitHub 仓库页点 **Code → Download ZIP**，下载后解压（不需要 Git）。
    - 只安装已打包版本：从仓库下载 [dist/dsh-auto-continue-after-failure-1.1.1.tgz](dist/dsh-auto-continue-after-failure-1.1.1.tgz) 到本地。这个 `.tgz` 本身就是完整的可安装插件包；旁边的 `.zip` 是归档，解压后得到源码目录。
 2. 打开 DSH，在**左侧栏点「插件」**。
 3. 在插件页点右上角的 **「添加插件」**。点旁边的小箭头也可以选择 **「安装第三方插件」**，会打开同一个安装对话框。
@@ -30,9 +30,11 @@
    |---|---|
    | 本地 `.tgz` 安装包（推荐，单文件） | 例如 `C:\Users\<你的用户名>\Downloads\dsh-auto-continue-after-failure-1.1.1.tgz` 的绝对路径 |
    | 已克隆或解压的插件目录 | 例如 `C:\Users\<你的用户名>\plugins\dsh-auto-continue-after-failure` 的绝对路径 |
-   | GitHub 仓库 | `github:EchoEon5/dsh-auto-continue-after-failure` |
+   | GitHub 仓库（需本机 `git` 命令在 PATH 中） | `github:EchoEon5/dsh-auto-continue-after-failure` |
 
    `C:\Users\<你的用户名>\...` 只是路径示例，请替换成你电脑上的真实位置。界面示例中的 `/Users/name/my-plugin` 或 `https://github.com/author/dsh-plugin` 也只是示例，直接原样填写会安装失败。插件是纯 JavaScript、没有构建脚本，从上述来源安装都无需批准依赖构建脚本；如果 GitHub 地址下载慢或连不上，优先改用已下载的本地 `.tgz` 或源码目录。
+
+   **直接填 GitHub 仓库地址需要本机 Git。** DSH 会通过 pnpm 对 Git 依赖执行 `git ls-remote`，所以 `git` 必须在启动 DSH 时所在的 PATH 里。若出现 `ERR_PNPM_GIT_RESOLVE_FAILED`，或提示 `'git' 不是内部或外部命令`，说明缺的是 Git，不是插件不兼容。此时请改用本地 `.tgz` 安装（不需要 Git），或者安装 Git、把 Git 的 `cmd` 目录加入 PATH 后**完全退出并重新打开 DSH**，再重试 GitHub 地址。
 
 5. 等待 DSH 依次完成检查、安装和应用。成功后新 bundle 默认启用；在插件页的 **「已安装插件」** 中应能看到 **「失败自动续跑」**，当前版本为 `1.1.1`。如果插件页暂时没有显示，点刷新或重新打开插件页。
 6. **把模型的原生重试关闭。** 打开模型设置，把所有模型分组的「失败自动重试」设为 **关闭（0 次）**。如果原生重试先发生，就与本插件的使用目的冲突。
@@ -42,7 +44,7 @@
 
 ### 方法二：使用 DSH CLI 安装
 
-已安装 `dsh` 命令并准备 `pnpm` 的用户，可以在终端执行（`dsh plugin` 会把包操作交给 pnpm）：
+已安装 `dsh` 命令并准备 `pnpm` 的用户，可以在终端执行（`dsh plugin` 会把包操作交给 pnpm）。下面的 GitHub 方式还要求 `git` 在 PATH 中；安装本地 `.tgz` 或源码目录不需要 Git：
 
 ```powershell
 # 从 GitHub 安装（插件是纯 JS，无需构建）

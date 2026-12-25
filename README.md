@@ -10,6 +10,63 @@
 - **用户优先**：等待期间手动发消息、已有排队输入、主动停止或插件卸载，都不会被抢跑或继续发送。
 - **右侧栏可视化设置**：自动发送内容、等待时间、退避倍数和次数上限都可以在面板里修改，保存后写入配置并跨重启保留。
 
+## 安装到 DSH
+
+本仓库是可直接安装的 DSH 组合包（`package.json` 声明了 `dsh.bundle.patch`），运行时零第三方依赖，**不需要执行 `npm install`、构建或手工改写 DSH 配置文件**。用 DSH 的插件管理安装即可。
+
+下面的界面名称按 **DSH Desktop `0.3.0-rc.5`** 的实际界面文字整理；其他版本可能略有差异。
+
+### 方法一：从 DSH 界面安装（Desktop 和 Web 通用，推荐）
+
+1. **先把插件放到本机。** 任选一种：
+   - 克隆仓库：`git clone https://github.com/EchoEon5/dsh-auto-continue-after-failure.git`
+   - 或在 GitHub 仓库页点 **Code → Download ZIP**，下载后解压。
+   - 只安装已打包版本：从仓库下载 [dist/dsh-auto-continue-after-failure-1.1.1.tgz](dist/dsh-auto-continue-after-failure-1.1.1.tgz) 到本地。这个 `.tgz` 本身就是完整的可安装插件包；旁边的 `.zip` 是归档，解压后得到源码目录。
+2. 打开 DSH，在**左侧栏点「插件」**。
+3. 在插件页点右上角的 **「添加插件」**。点旁边的小箭头也可以选择 **「安装第三方插件」**，会打开同一个安装对话框。
+4. 在 **「包名或地址」** 输入框中填写下面任意一种**实际存在的本机来源**，然后点 **「安装」**：
+
+   | 来源 | 填写内容 |
+   |---|---|
+   | 本地 `.tgz` 安装包（推荐，单文件） | 例如 `C:\Users\<你的用户名>\Downloads\dsh-auto-continue-after-failure-1.1.1.tgz` 的绝对路径 |
+   | 已克隆或解压的插件目录 | 例如 `C:\Users\<你的用户名>\plugins\dsh-auto-continue-after-failure` 的绝对路径 |
+   | GitHub 仓库 | `github:EchoEon5/dsh-auto-continue-after-failure` |
+
+   `C:\Users\<你的用户名>\...` 只是路径示例，请替换成你电脑上的真实位置。界面示例中的 `/Users/name/my-plugin` 或 `https://github.com/author/dsh-plugin` 也只是示例，直接原样填写会安装失败。插件是纯 JavaScript、没有构建脚本，从上述来源安装都无需批准依赖构建脚本；如果 GitHub 地址下载慢或连不上，优先改用已下载的本地 `.tgz` 或源码目录。
+
+5. 等待 DSH 依次完成检查、安装和应用。成功后新 bundle 默认启用；在插件页的 **「已安装插件」** 中应能看到 **「失败自动续跑」**，当前版本为 `1.1.1`。如果插件页暂时没有显示，点刷新或重新打开插件页。
+6. **把模型的原生重试关闭。** 打开模型设置，把所有模型分组的「失败自动重试」设为 **关闭（0 次）**。如果原生重试先发生，就与本插件的使用目的冲突。
+7. 打开任意会话，在**右侧栏**选择 **「自动续跑」**，即可看到设置面板。插件默认已启用，自动发送内容为 `继续`。
+
+> 用本地**源码目录**安装属于链接安装，安装后不要移动或删除该目录；用 `.tgz` 安装则不会依赖原目录。若使用带 Git 地址安装，后续仓库更新不会自动替换已安装版本，需要先在插件页卸载再从新来源安装。
+
+### 方法二：使用 DSH CLI 安装
+
+已安装 `dsh` 命令并准备 `pnpm` 的用户，可以在终端执行（`dsh plugin` 会把包操作交给 pnpm）：
+
+```powershell
+# 从 GitHub 安装（插件是纯 JS，无需构建）
+dsh plugin --profile desktop add github:EchoEon5/dsh-auto-continue-after-failure
+
+# 或者安装已下载的 tgz（改成你的实际绝对路径）
+dsh plugin --profile desktop add C:/Users/<你的用户名>/Downloads/dsh-auto-continue-after-failure-1.1.1.tgz
+
+# 或者链接本地源码目录（改成你的实际绝对路径）
+dsh plugin --profile desktop add C:/Users/<你的用户名>/plugins/dsh-auto-continue-after-failure
+```
+
+把 `desktop` 换成你要安装到的 profile 名称。安装后安装器会把 `dsh-auto-continue-after-failure` 追加到该 profile 的 `dsh.profile.bundles`。可先用 `dsh --profile desktop --dump-config` 检查组合结果里出现 `# == dsh-auto-continue-after-failure` 层，再正常启动 DSH，按上面的第 6、7 步把原生重试设为 0 并打开右侧栏面板。
+
+卸载命令：
+
+```powershell
+dsh plugin --profile desktop remove dsh-auto-continue-after-failure
+```
+
+在 DSH 界面里也可以在该插件的详情页卸载。卸载会移除事件监听并取消尚未触发的等待定时器；已经作为普通用户消息提交的「继续」属于会话历史，不会撤回。
+
+插件需要 DSH 提供 `agents`、`connection`、`configEditor`、右侧栏标签与主题令牌等接口。仓库未声明 `engines.dsh` 版本范围；DSH 升级后若接口变化，需要重新验证兼容性。
+
 ## 工作原理
 
 1. 模型层保持 `maxRetries: 0`，失败时不会调用原生模型重试。
@@ -19,14 +76,6 @@
 5. 如果自动续跑的这一轮再次失败且没有新进展，就按更长的退避继续；一旦有成功提交的助手进展，或普通的外部轮次重新开始，连续失败预算与等待时间重置。成功完成、达到次数上限、用户停止或插件卸载后不再发送。
 
 插件只观察智能体事件，并在符合条件时向同一个智能体投递普通用户消息；它不调用模型适配器、不发起网络请求、不改写会话历史，也不修改 DSH 安装文件。
-
-## 安装与启用
-
-1. 从本仓库获取插件：克隆或下载源码目录，或者使用已打包的 `dist/dsh-auto-continue-after-failure-1.1.1.tgz`。在 DSH 的插件管理中添加该目录或包，安装后在插件列表启用。`dist` 里的 `.zip` 是同一版本的归档，解压后得到相同内容的目录。
-2. 在模型设置中，把所有模型分组的「失败自动重试」设为 **关闭（0 次）**。如果原生重试先发生，就与本插件的使用目的冲突。
-3. 打开任意会话，在**右侧栏**打开「自动续跑」面板，按需要调整设置。默认已启用，自动发送内容为 `继续`。
-
-插件需要 DSH 提供 `agents`、`connection`、`configEditor`、右侧栏标签与主题令牌等接口。仓库未声明 `engines.dsh` 版本范围；DSH 升级后若接口变化，需要重新验证兼容性。
 
 ## 右侧栏设置
 
@@ -105,8 +154,6 @@ node --test test/auto-continue.test.mjs
 ├─ LICENSE                  MIT
 └─ README.md
 ```
-
-卸载插件会移除事件监听并取消尚未触发的等待定时器；已经作为普通用户消息提交的「继续」属于会话历史，不会撤回。
 
 ## 许可证
 
